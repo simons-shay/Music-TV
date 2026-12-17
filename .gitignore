@@ -1,23 +1,23 @@
-# Credentials & Secrets
+# Credentials and personal settings
 .env
 .cache*
+settings.toml
 
-# Personal Photos & Local Generated Files
+# Personal photos and generated files
 real_faces/
 saved_art/
 original_covers/
 *.jpg
+!docs/examples/*.jpg
 *.wav
 last_artist.txt
 
-# Environment & IDE files
+# Environment and IDE files
 __pycache__/
+.pytest_cache/
 .venv/
 venv/
 .idea/
 .vscode/
-inswapper_128.onnx
-exportToHTML/
-
 inswapper_128.onnx
 exportToHTML/

@@ -1,0 +1,33 @@
+# Copy this file to settings.toml and change what you need.
+# Every setting is optional.
+
+# Where to look for music, in order: "spotify", "lastfm", "microphone".
+# A source that isn't set up yet is skipped.
+sources = ["spotify", "microphone"]
+
+# Turn the TV off after this many minutes without music.
+idle_minutes = 5
+
+# Lowercase names of the Spotify users to check. Run auth_users.py once for each.
+spotify_users = ["me"]
+
+# Only react to Spotify on these speakers, named as they appear in Spotify.
+# Leave empty for any speaker.
+allowed_devices = []
+
+# Your Last.fm username, if you use that source.
+lastfm_user = ""
+
+# Microphone on Linux. Run "arecord -l" to find yours: card 1, device 0 is "plughw:1,0".
+mic_device = "plughw:1,0"
+
+[face_swap]
+# "none" shows the album covers as they are. "openai" swaps faces and costs API credits.
+provider = "none"
+
+# Each name needs photos in real_faces/, such as real_faces/Person1.jpg.
+people = ["Person1", "Person2"]
+
+# OpenAI models: one that checks covers and writes the prompt, one that edits images.
+vision_model = "gpt-4o-mini"
+image_model = "gpt-image-1.5"
