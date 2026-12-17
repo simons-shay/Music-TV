@@ -18,6 +18,7 @@ Album covers with faces swapped from local reference photos:
 
 | Album | Original artist | Swapped in |
 | --- | --- | --- |
+| *Combat Rock* | The Clash | Left to right: Myself, Roommate One, Roommate Two, a friend |
 | *Kind of Blue* | Miles Davis | Roommate One |
 | *Ballads* | John Coltrane | Myself |
 | *Workin' with the Miles Davis Quintet* | Miles Davis Quintet | Myself |
