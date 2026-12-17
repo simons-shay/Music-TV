@@ -2,8 +2,6 @@
 
 An automated ambient artwork display for smart TVs. Music TV detects the song that's currently playing, finds the original studio album cover, and shows it full-screen on your TV, with an optional AI face-swap that puts your own photos onto the cover art.
 
-![Kind of Blue example output](docs/examples/kind-of-blue.jpg)
-
 ## Example Output
 
 Each frame is generated automatically from the currently playing track. These examples show the original studio album covers with faces swapped from local reference photos.
@@ -24,85 +22,94 @@ Each frame is generated automatically from the currently playing track. These ex
 
 ## Features
 
-- **Multi-source detection:** Tracks playback through the Spotify API or by recognizing ambient audio with the microphone (Shazam).
-- **Studio album resolution:** Maps tracks from compilations and "Best Of" albums back to their original studio album artwork.
-- **Ambient display engine:** Generates a full-screen 16:9 frame with a blurred background and the sharp cover art centered on top.
-- **AI face swapping:** Uses OpenAI image models to detect faces on album covers and swap them with reference photos from a local folder.
-- **TV power management:** Turns the TV on and off over HDMI-CEC based on playback activity.
-- **Speaker-based activation:** Runs only when playback is on a speaker you specify, so it stays quiet when you're listening elsewhere.
+- **Works with any music service:** Recognizes what's playing in the room through a microphone (Shazam), so Apple Music, vinyl and radio all work. It can also read Spotify or Last.fm directly.
+- **No accounts needed to start:** A microphone is enough. Spotify, Last.fm and AI face swapping are optional.
+- **Studio album resolution:** Songs recognized by the microphone or Last.fm show their original studio album instead of a "Best Of" cover.
+- **Ambient display:** Fills a 16:9 screen with a blurred background and the sharp cover on top.
+- **AI face swapping (optional):** Uses OpenAI image models to put people from your own photos onto album covers.
+- **TV power management:** Turns the TV on when music starts and off when it stops, over HDMI-CEC.
+- **Speaker-based activation:** With Spotify, can react only to the speakers you choose.
 
-## Requirements
+## Quick start
 
-- Python 3.10 or higher
-- A Spotify Developer application (client ID and secret)
-- An OpenAI API key
-- A display device that supports HDMI-CEC, such as a Raspberry Pi or a dedicated PC
+You need Python 3.11 or higher and a microphone.
 
-## Installation
+```bash
+git clone https://github.com/simons-shay/Music-TV.git
+cd Music-TV
+python -m venv .venv
+source .venv/bin/activate        # on Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-1. Clone the repository:
+On a Raspberry Pi or other Linux machine, also install the image viewer, recorder and TV control:
 
-   ```bash
-   git clone https://github.com/simons-shay/Music-TV.git
-   cd Music-TV
-   ```
+```bash
+sudo apt install feh alsa-utils cec-utils
+```
 
-2. Install the dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## Configuration
-
-1. Copy `.env.example` to `.env` in the project root and fill in your credentials:
-
-   ```
-   SPOTIFY_CLIENT_ID=your_spotify_client_id
-   SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
-   REDIRECT_URI=http://127.0.0.1:8080
-   OPENAI_API_KEY=your_openai_api_key
-   ```
-
-   The redirect URI must also be added to your app's settings in the Spotify Developer Dashboard.
-
-2. Add portrait photos for face swapping to a `real_faces/` folder in the project root:
-
-   ```
-   real_faces/
-   ├── Person1.jpg
-   └── Person2.jpg
-   ```
-
-   Only use photos of people who have agreed to appear in the display.
-
-3. Choose your OpenAI image model by editing the model setting in `art_tv_pipeline.py`.
-
-4. Set up your household in `art_tv_pipeline.py`:
-   - **Roommates / Spotify users:** the people whose accounts and photos the display should use.
-   - **Allowed devices:** the name of your speaker exactly as it appears in Spotify (for example, `Shays Bedroom`). Music TV only runs while playback is on a listed device.
-
-## Usage
-
-Start the pipeline:
+Then play some music and run:
 
 ```bash
 python art_tv_pipeline.py
 ```
 
-On first run, a browser window will open so you can authorize Spotify access.
+If the microphone isn't found on Linux, run `arecord -l` and set `mic_device` as described below.
 
-## Project Structure
+On Windows and macOS the artwork opens in your default image viewer and TV power control is off.
 
-| File | Purpose |
+## Settings
+
+Copy the two example files, then change only what you need:
+
+```bash
+cp settings.example.toml settings.toml
+cp .env.example .env
+```
+
+`settings.toml` holds your preferences and `.env` holds your keys. Git ignores both.
+
+### Spotify
+
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and add `http://127.0.0.1:8080` as a redirect URI.
+2. Put the app's client ID and secret in `.env`.
+3. List who to check under `spotify_users` in `settings.toml`, and any speakers under `allowed_devices`.
+4. Run `python auth_users.py` once for each person.
+
+### Last.fm
+
+Useful for any player that scrobbles to Last.fm. Get an [API key](https://www.last.fm/api/account/create), put it in `.env`, set `lastfm_user` and add `"lastfm"` to `sources`.
+
+### AI face swapping
+
+1. Put an [OpenAI API key](https://platform.openai.com/api-keys) in `.env`. Each new album cover uses your API credits.
+2. Add portrait photos to a `real_faces/` folder, named after each person: `real_faces/Person1.jpg`. Only use photos of people who have agreed to appear.
+3. In `settings.toml`, set `provider = "openai"` and list the names under `people`.
+
+If a swap turns out badly, run `python trash_current.py` to go back to the plain cover.
+
+## Adding a music service or AI model
+
+- **Music source:** a class with a `get_track()` method that returns a `Track`, or `None` when nothing is playing. See `music_tv/sources/`.
+- **Face-swap provider:** a class with a `swap(cover_path, track)` method that returns image bytes, or `None` to keep the plain cover. See `music_tv/face_swap/`.
+
+Pull requests are welcome.
+
+## Project structure
+
+| Path | Purpose |
 | --- | --- |
-| `art_tv_pipeline.py` | Main entry point: detection, artwork generation, and TV control |
-| `auth_users.py` | Spotify authorization for the configured users |
-| `prompt.txt` | Prompt used for the AI face-swap step |
-| `.env.example` | Template for required environment variables |
-| `requirements.txt` | Python dependencies |
+| `art_tv_pipeline.py` | Starts Music TV |
+| `auth_users.py` | Signs in Spotify users |
+| `trash_current.py` | Replaces a bad face swap with the plain cover |
+| `music_tv/app.py` | Main loop |
+| `music_tv/sources/` | Spotify, Last.fm and microphone |
+| `music_tv/face_swap/` | AI face swapping |
+| `music_tv/albums.py` | Studio album lookup |
+| `music_tv/artwork.py` | Cover downloads and the TV frame |
+| `music_tv/display.py` | Screen and TV power |
+| `tests/` | Run with `pip install pytest` and `python -m pytest` |
 
-## Notes
+## License
 
-- Never commit your `.env` file. It is already listed in `.gitignore`.
-- Face swapping calls the OpenAI API, so it uses your API credits.
+[MIT](LICENSE). The license covers the code, not the album artwork.
