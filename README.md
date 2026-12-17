@@ -4,12 +4,15 @@ An automated ambient artwork display for smart TVs. Music TV detects the song th
 
 ## Example Output
 
-Each frame is generated automatically from the currently playing track. These examples show the original studio album covers with faces swapped from local reference photos.
+Album covers with faces swapped from local reference photos:
 
 | | |
 | --- | --- |
+| ![Combat Rock](docs/examples/combat-rock.jpg) | ![Queen II](docs/examples/queen-ii.jpg) |
 | ![Kind of Blue](docs/examples/kind-of-blue.jpg) | ![Ballads](docs/examples/ballads.jpg) |
 | ![Workin' with the Miles Davis Quintet](docs/examples/workin.jpg) | ![Duke Ellington & John Coltrane](docs/examples/ellington-coltrane.jpg) |
+
+*Combat Rock* and *Queen II* came from an earlier version that stretched the cover across the whole screen. The current version keeps the cover square over a blurred background, like the others.
 
 ### Who was swapped in
 
